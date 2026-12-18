@@ -11,26 +11,26 @@ step() {
 }
 
 step "Installing dependencies"
-npm ci --no-audit --no-fund
+pnpm install --frozen-lockfile
 
 step "Installing Playwright Chromium"
 if [[ "${CI:-}" == "true" && "$(uname -s)" == "Linux" ]]; then
-  npx playwright install --with-deps chromium
+  pnpm exec playwright install --with-deps chromium
 else
-  npx playwright install chromium
+  pnpm exec playwright install chromium
 fi
 
 step "Lint"
-npm run lint
+pnpm run lint
 
 step "Typecheck"
-npm run typecheck
+pnpm run typecheck
 
 step "Unit tests"
-npm test
+pnpm test
 
 step "E2E tests"
-npm run test:e2e
+pnpm run test:e2e
 
 echo
 echo "All checks passed in ${SECONDS}s"
