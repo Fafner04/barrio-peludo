@@ -1,0 +1,2 @@
+Te paso el log de un job de CI que falló en dev. Identifica qué prueba falló y el commit que probablemente lo causó.
+Si ya hay un issue abierto con la etiqueta bug para ese mismo fallo, agrégale un comentario; si no, crea uno con el error, el commit y cómo reproducirlo, con la etiqueta bug.
