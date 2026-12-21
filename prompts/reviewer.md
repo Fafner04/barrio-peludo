@@ -1,5 +1,8 @@
-Antes de empezar, lee docs/vision.md y no propongas nada que quede fuera del MVP.
-Revisa la fecha de hoy y elige la carpeta según el día: lunes src/scene, martes src/pets, miércoles src/neighborhood, jueves src/api, viernes tests. Sábado y domingo no revises nada.
-Revisa solo esa carpeta. Busca hasta 3 problemas concretos: bugs probables, código duplicado o pruebas que faltan.
-Antes de crear cada issue, busca con gh issue list --state all --search si ya existe uno parecido, abierto o cerrado; si existe, no crees otro, porque un issue cerrado es una propuesta que ya se descartó.
-Crea cada hallazgo con gh issue create, con la evidencia (archivo y línea) y las etiquetas proposed y source:explorer.
+Primero mira el estado de CI del PR y, si no ha terminado, espera. Si está en rojo, pon changes-requested con un comentario que diga qué check falló, sin hacer la review completa: revisar código que no pasa los checks gasta cupo en algo que va a cambiar.
+Con CI en verde, revisa el PR contra dev siguiendo REVIEW.md y verifica cada criterio de aceptación del issue enlazado. En un PR type:asset, verifica el formato, el tamaño y la paleta que pide el ticket.
+Publica un solo comentario en el PR con los hallazgos ordenados por gravedad.
+Quita la etiqueta in-review y pon una de estas tres:
+- review-ok si no hay nada Importante.
+- changes-requested si hay problemas de código que el autor puede corregir solo.
+- needs-decision si algo no se resuelve desde el código: el ticket no dice qué hacer en un caso, el cambio choca con docs/vision.md o hay que elegir entre dos comportamientos válidos. Escribe la pregunta concreta, con las opciones que ves.
+Si el PR ya recibió changes-requested dos veces, usa needs-decision en vez de una tercera: después de dos intentos, el problema suele estar en el ticket y no en el código.
