@@ -1,0 +1,103 @@
+name: Label router
+
+# When a label is added to an issue or PR, notify the Orca bot whose turn it
+# is by calling its webhook. Runs no matter who added the label.
+# pull_request_target never checks out PR code: it only reads event metadata.
+on:
+  issues:
+    types: [labeled]
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    if: >-
+      contains(fromJSON('["approved","needs-decision","tests-approved","changes-requested","in-review"]'),
+      github.event.label.name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Notify routed bot
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          LABEL: ${{ github.event.label.name }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
+          URL: ${{ github.event.issue.html_url || github.event.pull_request.html_url }}
+          LABELS_JSON: ${{ toJSON(github.event.issue.labels || github.event.pull_request.labels) }}
+          REPO: ${{ github.repository }}
+          HOOK_PLANNER: ${{ secrets.ORCA_HOOK_PLANNER }}
+          HOOK_BUILDER: ${{ secrets.ORCA_HOOK_BUILDER }}
+          HOOK_ARTIST: ${{ secrets.ORCA_HOOK_ARTIST }}
+          HOOK_REVIEWER: ${{ secrets.ORCA_HOOK_REVIEWER }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "issues" ]; then kind="issue"; else kind="pr"; fi
+
+          has_label() {
+            jq -e --arg n "$1" 'map(.name) | index($n) != null' <<<"$LABELS_JSON" >/dev/null
+          }
+
+          type=""
+          if has_label "type:asset"; then
+            type="type:asset"
+          elif has_label "type:feature"; then
+            type="type:feature"
+          fi
+
+          route=""
+          case "$kind:$LABEL" in
+            issue:approved)
+              case "$type" in
+                type:feature) route="planner" ;;
+                type:asset) route="artist" ;;
+              esac
+              ;;
+            issue:needs-decision | pr:needs-decision) route="planner" ;;
+            issue:tests-approved) route="builder" ;;
+            pr:changes-requested)
+              if [ "$type" = "type:asset" ]; then route="artist"; else route="builder"; fi
+              ;;
+            pr:in-review) route="reviewer" ;;
+          esac
+
+          if [ -z "$route" ]; then
+            echo "No route for label '$LABEL' on $kind #$NUMBER (type: '${type:-none}'). Nothing to do."
+            exit 0
+          fi
+
+          case "$route" in
+            planner) hook="$HOOK_PLANNER"; secret="ORCA_HOOK_PLANNER" ;;
+            builder) hook="$HOOK_BUILDER"; secret="ORCA_HOOK_BUILDER" ;;
+            artist) hook="$HOOK_ARTIST"; secret="ORCA_HOOK_ARTIST" ;;
+            reviewer) hook="$HOOK_REVIEWER"; secret="ORCA_HOOK_REVIEWER" ;;
+          esac
+
+          if [ -z "$hook" ]; then
+            echo "::warning::Secret $secret is not set; route '$route' was not notified for $kind #$NUMBER."
+            exit 0
+          fi
+
+          payload=$(jq -cn \
+            --arg route "$route" \
+            --arg label "$LABEL" \
+            --argjson number "$NUMBER" \
+            --arg kind "$kind" \
+            --arg type "$type" \
+            --arg title "$TITLE" \
+            --arg url "$URL" \
+            --arg repo "$REPO" \
+            '{route: $route, label: $label, number: $number, kind: $kind, type: $type, title: $title, url: $url, repo: $repo}')
+
+          # The hook URL is a secret: never echo it. curl -sS does not print it.
+          curl -fsS --retry 3 -o /dev/null \
+            -X POST \
+            -H "Content-Type: application/json" \
+            --data "$payload" \
+            "$hook"
+
+          echo "Notified route '$route' for $kind #$NUMBER (label '$LABEL')."
