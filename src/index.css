@@ -98,7 +98,149 @@ body,
   box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
 }
 
+button.hud__action {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #ffb347;
+  color: #2b2b2b;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+}
+
+.pet-creator {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  border-radius: 16px;
+  background: #fffaf2;
+  color: #2b2b2b;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.pet-creator__title {
+  margin: 0;
+  padding: 16px 16px 8px;
+  font-size: 19px;
+}
+
+.pet-creator__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 12px;
+}
+
+.pet-preview {
+  flex: none;
+  height: 220px;
+  border-radius: 12px;
+  background: linear-gradient(#cfe8ff, #eaf6df);
+}
+
+.pet-creator__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.pet-creator__field input {
+  padding: 8px 10px;
+  border: 2px solid #d8cdb9;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.pet-creator__field input[aria-invalid='true'] {
+  border-color: #c62828;
+}
+
+.pet-creator__error {
+  margin: -6px 0 0;
+  color: #c62828;
+  font-size: 14px;
+}
+
+.pet-creator__choices,
+.pet-creator__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.pet-creator__choices legend,
+.pet-creator__colors legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+
+.pet-creator__choice,
+.pet-creator__color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f0e6d6;
+  cursor: pointer;
+}
+
+.pet-creator__color input {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.pet-creator__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #ece2d0;
+}
+
+.pet-creator__actions button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: #2b2b2b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 480px) {
+  .pet-creator {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
   .lot-label {
     padding: 1px 6px;
     font-size: 10px;
