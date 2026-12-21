@@ -1,0 +1,43 @@
+name: Acceptance tag
+
+# When an issue gets "tests-approved", create or move the tag acceptance-N
+# to the latest commit of ticket/N. CI's acceptance-guard compares against it.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acceptance-tag-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.event.label.name == 'tests-approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create or move acceptance tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          branch="ticket/${ISSUE}"
+          tag="acceptance-${ISSUE}"
+
+          if ! sha=$(gh api "repos/${REPO}/git/ref/heads/${branch}" --jq .object.sha); then
+            echo "::error::Branch ${branch} does not exist."
+            exit 1
+          fi
+
+          if gh api "repos/${REPO}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/${REPO}/git/refs/tags/${tag}" -f sha="$sha" -F force=true >/dev/null
+            echo "Moved ${tag} to ${sha}."
+          else
+            gh api -X POST "repos/${REPO}/git/refs" -f ref="refs/tags/${tag}" -f sha="$sha" >/dev/null
+            echo "Created ${tag} at ${sha}."
+          fi
