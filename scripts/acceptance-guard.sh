@@ -1,32 +1,47 @@
 #!/usr/bin/env bash
-# Fails when a pull request touches tests/acceptance/ and its title
-# does not start with "Aceptación #". Any other event passes.
+# Fails when a pull request changes or deletes files under tests/acceptance/
+# (relative to dev) and those files differ from the approved tag
+# acceptance-N, where N comes from "Closes #N" in the PR body.
 #
-# Env: EVENT_NAME, PR_TITLE, BASE_SHA, HEAD_SHA
+# Only the files the PR touches are compared, never the whole folder: a
+# ticket branch that brings in acceptance tests merged from another ticket
+# must not fail for them.
+#
+# Env: PR_BODY, HEAD_SHA, DEV_REF (default origin/dev)
 set -euo pipefail
 
 readonly PROTECTED_DIR="tests/acceptance/"
-readonly REQUIRED_PREFIX="Aceptación #"
+readonly DEV_REF="${DEV_REF:-origin/dev}"
 
-if [[ "${EVENT_NAME:-}" != "pull_request" ]]; then
-  echo "Not a pull request (${EVENT_NAME:-unknown}); nothing to guard."
+# Three-dot diff: only what the PR changed since it diverged from dev.
+# --no-renames: a file moved out of the protected dir counts as a deletion.
+mapfile -t changed < <(git diff --name-only --no-renames "${DEV_REF}...${HEAD_SHA}" -- "$PROTECTED_DIR")
+
+if [[ ${#changed[@]} -eq 0 ]]; then
+  echo "No changes under ${PROTECTED_DIR} relative to ${DEV_REF}."
   exit 0
 fi
 
-# --no-renames: a file moved out of the protected dir must count as a change.
-changed=$(git diff --name-only --no-renames "${BASE_SHA}...${HEAD_SHA}" -- "$PROTECTED_DIR")
+echo "Acceptance files touched by this PR:"
+printf '  %s\n' "${changed[@]}"
 
-if [[ -z "$changed" ]]; then
-  echo "No changes under ${PROTECTED_DIR}."
-  exit 0
+issue=$(printf '%s' "${PR_BODY:-}" | grep -oiE 'closes #[0-9]+' | head -n1 | grep -oE '[0-9]+' || true)
+if [[ -z "$issue" ]]; then
+  echo "::error::This PR touches ${PROTECTED_DIR} but its body has no \"Closes #N\"."
+  exit 1
 fi
 
-if [[ "${PR_TITLE:-}" == "${REQUIRED_PREFIX}"* ]]; then
-  echo "Acceptance tests changed in an \"${REQUIRED_PREFIX}N\" PR; allowed."
-  exit 0
+tag="acceptance-${issue}"
+if ! git rev-parse -q --verify "refs/tags/${tag}^{commit}" >/dev/null; then
+  echo "::error::Tag ${tag} does not exist: the acceptance tests of #${issue} are not approved."
+  exit 1
 fi
 
-echo "::error::This PR modifies ${PROTECTED_DIR} but its title does not start with \"${REQUIRED_PREFIX}\"."
-echo "Changed files:"
-echo "$changed"
-exit 1
+mapfile -t differing < <(git diff --name-only --no-renames "$tag" "$HEAD_SHA" -- "${changed[@]}")
+if [[ ${#differing[@]} -gt 0 ]]; then
+  echo "::error::These acceptance files differ from tag ${tag}:"
+  printf '  %s\n' "${differing[@]}"
+  exit 1
+fi
+
+echo "All touched acceptance files match ${tag}."

@@ -1,2 +1,3 @@
-Te paso el log de un job de CI que falló en dev. Identifica qué prueba falló y el commit que probablemente lo causó.
-Si ya hay un issue abierto con la etiqueta bug para ese mismo fallo, agrégale un comentario; si no, crea uno con el error, el commit y cómo reproducirlo, con la etiqueta bug.
+Te paso el log de un job de CI que falló en dev. Identifica qué prueba falló y el commit o PR que probablemente lo causó.
+Si ya hay un issue abierto con la etiqueta bug para ese mismo fallo, agrégale un comentario.
+Si no, crea uno con tres cosas: el commit o PR, las líneas del log que muestran el error y los pasos para reproducirlo. Ponle las etiquetas bug y proposed, para que pase por triage como cualquier issue.

@@ -1,13 +1,13 @@
 # Barrio Peludo
- 
-Juego web de mascotas en un barrio voxel. Lo que entra y lo que no en el MVP está en docs/vision.md; si un ticket choca con ese documento, coméntalo en el issue en vez de implementarlo.
- 
+
+Juego web de mascotas en un barrio voxel. Lo que entra y lo que no en el MVP está en docs/vision.md.
+
 - Verificación: `bash scripts/check.sh`. Un cambio está listo cuando pasa completo, porque es lo mismo que corre CI.
-- Un ticket, una rama, un PR. El PR lleva `Closes #N` para que el issue se cierre solo al hacer merge.
-- El merge a main lo hace el Developer. Los agentes abren el PR y se detienen ahí.
-- Las pruebas de `tests/acceptance/` definen cuándo un ticket está terminado. Si una parece mal, coméntalo en el PR en vez de cambiarla: CI rechaza los PR que las modifican, salvo los de "Aceptación #N".
+- Cada ticket vive en la rama `ticket/N`. Las pruebas de aceptación se suben ahí primero y el código parte de ellas, porque fallan hasta que existe la implementación y no pueden entrar solas a `dev`. El ticket termina en un solo PR contra `dev`, con `Closes #N` para que el issue se cierre solo al hacer merge.
+- Los merges a `dev` y a `main` los hace Felipe. Los agentes abren el PR y se detienen ahí; `main` solo recibe PRs desde `dev` cuando Felipe publica.
+- Las pruebas de `tests/acceptance/` definen cuándo un ticket está terminado. Una prueba aprobada solo cambia o se borra en la rama de un ticket, escrita por el planner y aprobada otra vez por Felipe: CI compara los archivos de pruebas que toca cada PR con el tag `acceptance-N` y rechaza el PR si son distintos.
+- Cuando algo depende de una decisión de producto (el ticket no dice qué hacer en un caso, choca con docs/vision.md, una prueba aprobada parece mal o hay dos comportamientos válidos), pon `needs-decision` y deja la pregunta concreta en el issue o el PR en vez de elegir: quien elige por su cuenta suele elegir lo más fácil de programar, no lo que el juego necesita. El planner lo revisa primero, y lo que no está resuelto en el ticket ni en docs/vision.md se lo pasa a Felipe con `needs-owner`.
 - El juego no guarda datos de las personas. La sección 4 de docs/vision.md lista lo único que se puede guardar, y cualquier campo nuevo en la base de datos tiene que estar en esa lista.
 - Las fotos de mascotas se procesan en el navegador antes de subirlas (recorte, 512 px, WebP, sin metadatos), porque las fotos de celular traen la ubicación GPS de donde se tomaron.
 - Los modelos voxel viven como JSON en `assets/voxels/` y se exportan con `tools/voxel_to_glb.py`. Los `.glb` de `public/models/` son generados: un cambio hecho a mano se pierde en la siguiente exportación. El estilo y la escala están en docs/arte.md.
-- Etiquetas de los issues: `proposed` (sin aprobar), `approved` (listo para construir), `in-progress`, `in-review`, `review-ok` o `changes-requested`, y `bug`. Un agente solo toma issues con `approved`.
-- Se prohibe añadir cualquier comentario en código, el código debe ser claro para cualquier colaborador.
+- Etiquetas de issues y PRs: `proposed` (sin aprobar), `approved`, `tests-ready`, `tests-approved`, `in-progress`, `in-review`, `review-ok`, `changes-requested`, `needs-decision`, `needs-owner` y `bug`. `approved` y `tests-approved` son decisiones de Felipe: un agente nunca las pone.

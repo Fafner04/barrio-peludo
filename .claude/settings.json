@@ -4,7 +4,9 @@
       "Read(.env)", "Read(.env.local)",
       "Bash(git * --hard*)", "Bash(git checkout -- *)", "Bash(git stash drop *)",
       "Bash(git clean *)", "Bash(git restore *)",
-      "Bash(gh pr merge *)", "Bash(gh api *merge*)"
+      "Bash(gh pr merge *)", "Bash(gh api *merge*)",
+      "Bash(gh *--add-label*approved*)",
+      "Bash(git tag *)", "Bash(git push *acceptance-*)"
     ]
   },
   "hooks": {
